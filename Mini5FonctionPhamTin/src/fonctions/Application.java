@@ -10,6 +10,8 @@ import javax.swing.border.EmptyBorder;
 /**
  * Application qui dessine plusieurs fonctions
  * Sert à instancier et tester le composant de dessin PlanCartesien.
+ * 
+ * @author Tin Pham
  */
 
 
@@ -52,9 +54,17 @@ public class Application extends JFrame {
 		contentPane.add(fonctionReg);
 	
 		PlanCartesien fonctionAsympt = new PlanCartesien();
+		fonctionAsympt.setNbSegmentsPourApproximer(300);
+		fonctionAsympt.setFonctionDesiree(TypeFonction.ASYMPTOTIQUE);
 		fonctionAsympt.setBounds(231, 27, 200, 200);
 		contentPane.add(fonctionAsympt);
 		
+		PlanCartesien fonctionAsymptRecadree = new PlanCartesien();
+		fonctionAsymptRecadree.recadrer(-22, 2, -2, 14);
+		fonctionAsymptRecadree.setNbSegmentsPourApproximer(250);
+		fonctionAsymptRecadree.setFonctionDesiree(TypeFonction.ASYMPTOTIQUE);
+		fonctionAsymptRecadree.setBounds(455, 27, 300, 200);
+		contentPane.add(fonctionAsymptRecadree);
+		
 	}//fin constructeur
-	
 }//fin classe

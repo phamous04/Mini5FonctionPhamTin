@@ -12,6 +12,7 @@ import javax.swing.JPanel;
  * Composant permettant de tracer une fonction en segments avec une forme Path2D
  * Il est possible de recadrer la portion visible de la fonction.
  *
+ * @author Tin Pham
  */
 public class PlanCartesien extends JPanel {
 	private static final long serialVersionUID = 1L;
@@ -48,16 +49,24 @@ public class PlanCartesien extends JPanel {
 		super.paintComponent(g);
 		Graphics2D g2d = (Graphics2D) g;
 
+		double pixelsParUniteX = getWidth() / (xMax - xMin);
+		double pixelsParUniteY = getHeight() / (yMax - yMin);
+		AffineTransform mat = new AffineTransform();
+
 		creerAxes();
 		creerApproxCourbe();
 
 		// on dessine les axes
 		g2d.setColor(Color.blue);
-		g2d.draw(axes);
+		mat.scale(pixelsParUniteX, pixelsParUniteY);
+		mat.translate(-xMin, yMax);
+		mat.scale(1, -1);
+		g2d.draw(mat.createTransformedShape(axes));
 
 		// on dessine la courbe
+
 		g2d.setColor(Color.magenta);
-		g2d.draw(ligneBrisee);
+		g2d.draw(mat.createTransformedShape(ligneBrisee));
 
 	}// fin paintComponent
 
@@ -82,14 +91,14 @@ public class PlanCartesien extends JPanel {
 		x = xMin; // on commence a l'extreme gauche
 		y = evalFonction(x);
 		ligneBrisee.moveTo(x, y);
-	
+
 		for (int k = 1; k < nbSegmentsPourApproximer + 1; k++) {
 
-			x = xMin + k * (xMax - xMin) / nbSegmentsPourApproximer; // on calcule le nouveau x, un peu plus loin, 
-																	 // où on évaluera la fonction de nouveau
+			x = xMin + k * (xMax - xMin) / nbSegmentsPourApproximer; // on calcule le nouveau x, un peu plus loin,
+																		// où on évaluera la fonction de nouveau
 
-			y = evalFonction(0); // modifier cette ligne!!!
-			ligneBrisee.lineTo(0, 0); // modifier cette ligne!!!
+			y = evalFonction(x); // modifier cette ligne!!!
+			ligneBrisee.lineTo(x, y); // modifier cette ligne!!!
 
 		} // fin for
 
@@ -99,23 +108,29 @@ public class PlanCartesien extends JPanel {
 	 * Evaluation de la valeur de la fonction en vigueur pour un x donné
 	 * 
 	 * @param x Valeur de x
-	 * @return  Valeur de la fonction pour ce x, en fonction de la fonction en vigueur
+	 * @return Valeur de la fonction pour ce x, en fonction de la fonction en
+	 *         vigueur
 	 */
 	private double evalFonction(double x) {
 		double y;
-		y = 0; //modifier cette ligne!!!
+
+		if (fonctionDesiree == TypeFonction.REGULIERE) {
+			y = 0.2 * Math.pow(x, 2) + x - 4;
+		} else {
+			y = ((2 * x * x - 2 / (x * x)) / 100);
+		}
 		return (y);
 	}
 
 	/**
-	 * Modifie le nombre de petits segments de droite qui formeront la courbe (nombre
-	 * d'echantillonages)
+	 * Modifie le nombre de petits segments de droite qui formeront la courbe
+	 * (nombre d'echantillonages)
 	 * 
 	 * @param nbSegmentsPourApproximer Le nombre de segments voulus
 	 */
 	public void setNbSegmentsPourApproximer(int nbSegmentsPourApproximer) {
 		this.nbSegmentsPourApproximer = nbSegmentsPourApproximer;
-		repaint(); //refaire la courbe!
+		repaint(); // refaire la courbe!
 	}
 
 	/**
@@ -131,13 +146,14 @@ public class PlanCartesien extends JPanel {
 		this.xMax = xMax;
 		this.yMin = yMin;
 		this.yMax = yMax;
-		repaint(); //refaire la courbe!
+		repaint(); // refaire la courbe!
 	}
 
 	/**
 	 * Modifie au besoin laquelle des deux fonctions on veut dessiner
 	 * 
-	 * @param type Indicateur de quelle fonction evaluer (2 choix pour cette application)
+	 * @param type Indicateur de quelle fonction evaluer (2 choix pour cette
+	 *             application)
 	 */
 	public void setFonctionDesiree(TypeFonction type) {
 		this.fonctionDesiree = type;
